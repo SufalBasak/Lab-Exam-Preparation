@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab Programs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg:#f2f5f9; --surface:#fff; --ink:#14202e; --muted:#55657a; --line:#d3dbe6;
+  --accent:#0b5c8f; --accent-ink:#fff; --code-bg:#0f1822; --code-ink:#dce8f5;
+  --ok:#0f7a4a; --note-bg:#fff4d6; --note-ink:#5a4300;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:#0c131b; --surface:#131d28; --ink:#e6eef7; --muted:#93a4b8; --line:#26364a;
+    --accent:#5db3ea; --accent-ink:#06121c; --code-bg:#080e15; --code-ink:#dce8f5;
+    --ok:#55d391; --note-bg:#3a2f10; --note-ink:#f5dfa0;
+  }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink);
+  font:16px/1.6 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width:56rem; margin:0 auto; padding:2.5rem 1.25rem 4rem; }
+h1 { font-size:1.75rem; line-height:1.25; margin:0 0 .25rem; font-weight:600; }
+.intro { color:var(--muted); margin:0 0 2rem; }
+.view[hidden] { display:none; }
+
+/* home */
+.tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(16rem,1fr)); gap:1rem; }
+.tile { display:block; text-decoration:none; color:inherit; background:var(--surface);
+  border:1px solid var(--line); border-radius:8px; padding:1.75rem 1.5rem; min-height:9rem; }
+.tile:hover { border-color:var(--accent); }
+.tile:focus-visible, .back:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+.tile b { display:block; font-size:1.3rem; font-weight:600; margin-bottom:.4rem; color:var(--accent); }
+.tile span { color:var(--muted); }
+.back { display:inline-block; margin:0 0 1.25rem; color:var(--accent); text-decoration:none; font-weight:500; }
+.back:hover { text-decoration:underline; }
+
+/* cards */
+.q { background:var(--surface); border:1px solid var(--line); border-radius:8px;
+  padding:1.25rem 1.25rem 1.1rem; margin:0 0 1.25rem; }
+.head { display:flex; gap:.75rem; align-items:flex-start; justify-content:space-between; }
+h2 { font-size:1.2rem; line-height:1.35; margin:0; font-weight:600; max-width:42rem; }
+.tag { flex:none; font-size:.8rem; color:var(--muted); border:1px solid var(--line);
+  border-radius:4px; padding:.1rem .5rem; margin-top:.15rem; }
+.stmts { margin:.75rem 0 0; padding-left:1.2rem; color:var(--muted); }
+.note { margin:.85rem 0 0; padding:.6rem .8rem; border-radius:6px; font-size:.9rem;
+  background:var(--note-bg); color:var(--note-ink); }
+.bar { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:1rem; align-items:center; }
+.btn { font:500 .95rem/1 "IBM Plex Sans", system-ui, sans-serif; cursor:pointer;
+  padding:.65rem 1rem; border-radius:6px; border:1px solid var(--accent);
+  background:transparent; color:var(--accent); min-height:2.5rem; }
+.btn.copy { background:var(--accent); color:var(--accent-ink); }
+.btn:hover { filter:brightness(1.08); }
+.btn.done { background:var(--ok); border-color:var(--ok); color:#fff; }
+.btn:focus-visible, .lang:focus-visible, pre:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+.seg { display:inline-flex; border:1px solid var(--accent); border-radius:6px; overflow:hidden; }
+.lang { font:500 .95rem/1 "IBM Plex Sans", system-ui, sans-serif; cursor:pointer;
+  padding:.65rem 1rem; min-height:2.5rem; border:0; background:transparent; color:var(--accent); }
+.lang + .lang { border-left:1px solid var(--accent); }
+.lang.on { background:var(--accent); color:var(--accent-ink); }
+.panel { margin-top:1rem; }
+.panel[hidden], pre[hidden] { display:none; }
+pre { margin:0; padding:1rem 1.1rem; overflow-x:auto; border-radius:6px;
+  background:var(--code-bg); color:var(--code-ink);
+  font:400 .88rem/1.55 "JetBrains Mono", ui-monospace, Consolas, Menlo, monospace;
+  tab-size:4; max-height:32rem; }
+.sub { margin:1rem 0 .4rem; font-weight:500; }
+@media (max-width:520px) {
+  .head { flex-direction:column; gap:.4rem; }
+  .btn { flex:1 1 auto; }
+}
+</style>
+</head>
+<body>
+<main>
+
+<div class="view" id="view-home">
+  <h1>Lab Programs</h1>
+  <p class="intro">Choose a lab to see its programs.</p>
+  <div class="tiles">
+    <a class="tile" href="#ai"><b>AI Lab Problems</b><span>8 puzzle (BFS and A*), graph coloring, and two Prolog programs</span></a>
+    <a class="tile" href="#daa"><b>DAA Lab Problems</b><span>Matrix chain multiplication, Floyd–Warshall and travelling salesman, each in Java and Python</span></a>
+  </div>
+</div>
+
+<div class="view" id="view-ai" hidden>
+  <a class="back" href="#home">Back to all labs</a>
+  <h1>AI Lab Programs</h1>
+  <p class="intro">Use Open code to show a program and Copy code to copy it to your clipboard.</p>
+<section class="q" id="ai1">
+<div class="head"><h2>8 Puzzle Problem using Breadth-First Search (BFS)</h2><span class="tag">Python</span></div>
+<div class="bar">
+<button class="btn toggle" type="button" aria-expanded="false" aria-controls="ai1-panel">Open code</button>
+<button class="btn copy" type="button" data-group="ai1">Copy code</button>
+</div>
+<div class="panel" id="ai1-panel" hidden>
+<pre data-code="ai1" tabindex="0"><code>from collections import deque
+
+# Define the goal state (0 represents the empty tile)
+GOAL_STATE = [[1, 2, 3], [4, 5, 6], [7, 8, 0]]
+
+
+class Node:
+    def __init__(self, board, empty_pos, parent=None, move=&#x27;&#x27;):
+        self.board = board          # 3x3 matrix
+        self.empty_pos = empty_pos  # tuple (row, col) of 0
+        self.parent = parent        # parent node in the search tree
+        self.move = move            # direction moved to reach this state
+
+
+def print_board(board):
+    &quot;&quot;&quot;Prints the 3x3 puzzle board.&quot;&quot;&quot;
+    for row in board:
+        print(&#x27; &#x27;.join(str(x) for x in row))
+    print()
+
+
+def get_user_input():
+    &quot;&quot;&quot;Gets a 3x3 grid configuration from the user.&quot;&quot;&quot;
+    print(
+        &#x27;Enter the 8-puzzle configuration row by row (use 0 for the blank tile):&#x27;
+    )
+    board = []
+    empty_pos = None
+    for i in range(3):
+        while True:
+            try:
+                row = list(
+                    map(int, input(f&#x27;Row {i+1} (space-separated numbers): &#x27;).split())
+                )
+                if len(row) != 3:
+                    raise ValueError
+                board.append(row)
+                for j in range(3):
+                    if row[j] == 0:
+                        empty_pos = (i, j)
+                break
+            except ValueError:
+                print(&#x27;Invalid input. Please enter exactly 3 numbers (0-8).&#x27;)
+    return board, empty_pos
+
+
+def get_neighbors(node):
+    &quot;&quot;&quot;Generates valid neighboring states by moving the blank tile (0).&quot;&quot;&quot;
+    neighbors = []
+    r, c = node.empty_pos
+
+    # Possible movements: Up, Down, Left, Right
+    directions = [
+        (-1, 0, &#x27;Up&#x27;),
+        (1, 0, &#x27;Down&#x27;),
+        (0, -1, &#x27;Left&#x27;),
+        (0, 1, &#x27;Right&#x27;),
+    ]
+
+    for dr, dc, move_name in directions:
+        nr, nc = r + dr, c + dc
+        if 0 &lt;= nr &lt; 3 and 0 &lt;= nc &lt; 3:
+            # Create a deep copy of the board
+            new_board = [row[:] for row in node.board]
+            # Swap the blank tile with the adjacent tile
+            new_board[r][c], new_board[nr][nc] = new_board[nr][nc], new_board[r][c]
+            neighbors.append(Node(new_board, (nr, nc), node, move_name))
+    return neighbors
+
+
+def solve_bfs(start_board, start_empty_pos):
+    &quot;&quot;&quot;Solves the puzzle using Breadth-First Search.&quot;&quot;&quot;
+    start_node = Node(start_board, start_empty_pos)
+
+    # Check if start is already the goal
+    if start_board == GOAL_STATE:
+        return [start_node]
+
+    queue = deque([start_node])
+    visited = {tuple(tuple(row) for row in start_board)}
+
+    while queue:
+        current = queue.popleft()
+
+        if current.board == GOAL_STATE:
+            path = []
+            while current:
+                path.append(current)
+                current = current.parent
+            return path[::-1]
+
+        for neighbor in get_neighbors(current):
+            board_tuple = tuple(tuple(row) for row in neighbor.board)
+            if board_tuple not in visited:
+                visited.add(board_tuple)
+                queue.append(neighbor)
+    return None
+
+
+# Main Execution
+if __name__ == &#x27;__main__&#x27;:
+    board, empty_pos = get_user_input()
+    print(&#x27;\nInitial State:&#x27;)
+    print_board(board)
+    print(&#x27;Searching for solution using BFS...&#x27;)
+
+    solution_path = solve_bfs(board, empty_pos)
+
+    if solution_path:
+        print(
+            f&#x27;Solution found in {len(solution_path) - 1} steps!\n&#x27;
+            &#x27;------------------------&#x27;
+        )
+        for step_num, node in enumerate(solution_path):
+            if node.move:
+                print(f&quot;Move: {node.move}&quot;)
+            print_board(node.board)
+    else:
+        print(&#x27;No solution exists for this configuration.&#x27;)</code></pre>
+</div></section>
+<section class="q" id="ai2">
+<div class="head"><h2>8 Puzzle Problem using A* Search</h2><span class="tag">Python</span></div>
+<p class="note">The first page of this program was missing from the photos, so the imports, GOAL, heuristic() (Manhattan distance) and the start of get_neighbors() were rebuilt to match the rest of your code. Compare them with your manual before submitting.</p>
+<div class="bar">
+<button class="btn toggle" type="button" aria-expanded="false" aria-controls="ai2-panel">Open code</button>
+<button class="btn copy" type="button" data-group="ai2">Copy code</button>
+</div>
+<div class="panel" id="ai2-panel" hidden>
+<pre data-code="ai2" tabindex="0"><code>import heapq
+
+# Goal state (0 represents the empty tile)
+GOAL = (1, 2, 3,
+        4, 5, 6,
+        7, 8, 0)
+
+
+# Heuristic: Manhattan distance
+def heuristic(state):
+    distance = 0
+    for i in range(9):
+        if state[i] != 0:
+            goal_index = GOAL.index(state[i])
+            x1, y1 = divmod(i, 3)
+            x2, y2 = divmod(goal_index, 3)
+            distance += abs(x1 - x2) + abs(y1 - y2)
+    return distance
+
+
+# Generate neighboring states
+def get_neighbors(state):
+    neighbors = []
+    zero_index = state.index(0)
+    row = zero_index // 3
+    col = zero_index % 3
+
+    moves = [
+        (-1, 0),  # Up
+        (1, 0),   # Down
+        (0, -1),  # Left
+        (0, 1)    # Right
+    ]
+
+    for dr, dc in moves:
+        new_row = row + dr
+        new_col = col + dc
+
+        if 0 &lt;= new_row &lt; 3 and 0 &lt;= new_col &lt; 3:
+            new_index = new_row * 3 + new_col
+            new_state = list(state)
+            new_state[zero_index], new_state[new_index] = \
+                new_state[new_index], new_state[zero_index]
+            neighbors.append(tuple(new_state))
+
+    return neighbors
+
+
+# A* Search
+def a_star(start):
+    # Priority queue: (f, g, state, path)
+    pq = []
+    g_cost = 0
+    f_cost = g_cost + heuristic(start)
+    heapq.heappush(pq, (f_cost, g_cost, start, [start]))
+    visited = set()
+
+    while pq:
+        f, g, current, path = heapq.heappop(pq)
+
+        if current == GOAL:
+            return path
+
+        if current in visited:
+            continue
+
+        visited.add(current)
+
+        for neighbor in get_neighbors(current):
+            if neighbor not in visited:
+                new_g = g + 1
+                new_f = new_g + heuristic(neighbor)
+                heapq.heappush(
+                    pq,
+                    (new_f, new_g, neighbor, path + [neighbor])
+                )
+
+    return None
+
+
+# Print puzzle
+def print_puzzle(state):
+    for i in range(0, 9, 3):
+        print(state[i:i+3])
+    print()
+
+
+# Main program
+start = (1, 2, 3,
+         4, 0, 6,
+         7, 5, 8)
+
+solution = a_star(start)
+
+if solution:
+    print(&quot;Solution found!&quot;)
+    print(&quot;Number of moves:&quot;, len(solution) - 1)
+    print()
+
+    for step, state in enumerate(solution):
+        print(&quot;Step&quot;, step)
+        print_puzzle(state)
+else:
+    print(&quot;No solution found.&quot;)</code></pre>
+</div></section>
+<section class="q" id="ai3">
+<div class="head"><h2>Implementation of Backtracking Strategies to solve Constraint Satisfaction Problems: Graph Coloring Problem</h2><span class="tag">Python</span></div>
+<div class="bar">
+<button class="btn toggle" type="button" aria-expanded="false" aria-controls="ai3-panel">Open code</button>
+<button class="btn copy" type="button" data-group="ai3">Copy code</button>
+</div>
+<div class="panel" id="ai3-panel" hidden>
+<pre data-code="ai3" tabindex="0"><code># Graph Coloring Problem using Backtracking
+
+def is_safe(graph, color, vertex, c):
+    &quot;&quot;&quot;Check whether assigning color c to vertex is safe.&quot;&quot;&quot;
+    for neighbor in range(len(graph)):
+        if graph[vertex][neighbor] == 1 and color[neighbor] == c:
+            return False
+    return True
+
+
+def graph_coloring_util(graph, m, color, vertex):
+    &quot;&quot;&quot;Recursive backtracking function.&quot;&quot;&quot;
+
+    # All vertices are colored
+    if vertex == len(graph):
+        return True
+
+    # Try different colors
+    for c in range(1, m + 1):
+
+        # Check whether the current color is safe
+        if is_safe(graph, color, vertex, c):
+            color[vertex] = c
+
+            # Recursively color the next vertex
+            if graph_coloring_util(graph, m, color, vertex + 1):
+                return True
+
+            # Backtrack
+            color[vertex] = 0
+
+    return False
+
+
+def graph_coloring(graph, m):
+    &quot;&quot;&quot;Solve the graph coloring problem.&quot;&quot;&quot;
+    n = len(graph)
+    color = [0] * n
+
+    if graph_coloring_util(graph, m, color, 0):
+        print(&quot;Graph can be colored using&quot;, m, &quot;colors.&quot;)
+        for i in range(n):
+            print(&quot;Vertex&quot;, i + 1, &quot;-&gt; Color&quot;, color[i])
+    else:
+        print(&quot;Graph cannot be colored using&quot;, m, &quot;colors.&quot;)
+
+
+# Example Graph
+graph = [
+    [0, 1, 1, 1],
+    [1, 0, 1, 0],
+    [1, 1, 0, 1],
+    [1, 0, 1, 0]
+]
+
+# Number of colors
+m = 3
+
+# Solve the problem
+graph_coloring(graph, m)</code></pre>
+</div></section>
+<section class="q" id="ai4">
+<div class="head"><h2>Prolog Facts and Queries</h2><span class="tag">Prolog</span></div>
+<ul class="stmts"><li>Ram likes mango.</li><li>Seema is a girl.</li><li>Bill likes Cindy.</li><li>Rose is red.</li><li>John owns gold.</li></ul>
+<div class="bar">
+<button class="btn toggle" type="button" aria-expanded="false" aria-controls="ai4-panel">Open code</button>
+<button class="btn copy" type="button" data-group="ai4">Copy code</button>
+</div>
+<div class="panel" id="ai4-panel" hidden>
+<pre data-code="ai4" tabindex="0"><code>% Facts
+likes(ram, mango).
+girl(seema).
+red(rose).
+likes(bill, cindy).
+owns(john, gold).</code></pre>
+<p class="sub">Queries and output</p><pre tabindex="0"><code>?- likes(ram, What).
+What = mango
+
+?- likes(Who, cindy).
+Who = bill
+
+?- red(What).
+What = rose
+
+?- owns(Who, What).
+Who = john,
+What = gold.</code></pre>
+</div></section>
+<section class="q" id="ai5">
+<div class="head"><h2>Prolog Family Relations (Blood Relations)</h2><span class="tag">Prolog</span></div>
+<div class="bar">
+<button class="btn toggle" type="button" aria-expanded="false" aria-controls="ai5-panel">Open code</button>
+<button class="btn copy" type="button" data-group="ai5">Copy code</button>
+</div>
+<div class="panel" id="ai5-panel" hidden>
+<pre data-code="ai5" tabindex="0"><code>% Gender definitions
+male(john).
+male(bob).
+male(mike).
+male(jim).
+
+female(mary).
+female(lisa).
+female(ann).
+
+% Parent relationships: parent(Parent, Child)
+parent(john, bob).    % john is the parent of bob
+parent(mary, bob).    % mary is the parent of bob
+parent(john, lisa).   % john is the parent of lisa
+parent(mary, lisa).   % mary is the parent of lisa
+parent(bob, mike).    % bob is the parent of mike
+parent(bob, ann).     % bob is the parent of ann
+parent(jim, mike).    % jim is the parent of mike
+parent(jim, ann).     % jim is the parent of ann
+
+% RULES: Blood Relations
+
+% Mother and Father
+father(F, C) :- parent(F, C), male(F).
+mother(M, C) :- parent(M, C), female(M).
+
+% Siblings: Share at least one parent, and cannot be the same person
+sibling(X, Y) :-
+    parent(P, X),
+    parent(P, Y),
+    X \= Y.
+
+% Brother and Sister
+brother(B, X) :- sibling(B, X), male(B).
+sister(S, X) :- sibling(S, X), female(S).
+
+% Grandparent: GP is a parent of P, and P is a parent of C
+grandparent(GP, C) :- parent(GP, P), parent(P, C).
+grandfather(GF, C) :- grandparent(GF, C), male(GF).
+grandmother(GM, C) :- grandparent(GM, C), female(GM).
+
+% Uncle or Aunt: Parent&#x27;s sibling
+uncle_or_aunt(UA, C) :-
+    parent(P, C),
+    sibling(UA, P).
+
+uncle(U, C) :- uncle_or_aunt(U, C), male(U).
+aunt(A, C) :- uncle_or_aunt(A, C), female(A).
+
+% Cousin: Children of siblings
+cousin(X, Y) :-
+    parent(P1, X),
+    parent(P2, Y),
+    sibling(P1, P2).</code></pre>
+</div></section>
+</div>
+
+<div class="view" id="view-daa" hidden>
+  <a class="back" href="#home">Back to all labs</a>
+  <h1>DAA Lab Programs</h1>
+  <p class="intro">Pick Java or Python on each problem, then open or copy that version.</p>
+<section class="q" id="daa1">
+<div class="head"><h2>Matrix Chain Multiplication (Dynamic Programming)</h2></div>
+<div class="bar">
+<div class="seg" role="group" aria-label="Choose language for Matrix Chain Multiplication (Dynamic Programming)">
+<button type="button" class="lang on" data-group="daa1" data-lang="java" aria-pressed="true">Java</button>
+<button type="button" class="lang" data-group="daa1" data-lang="py" aria-pressed="false">Python</button>
+</div>
+<button class="btn toggle" type="button" aria-expanded="false" aria-controls="daa1-panel">Open code</button>
+<button class="btn copy" type="button" data-group="daa1">Copy Java code</button>
+</div>
+<div class="panel" id="daa1-panel" hidden>
+<pre data-code="daa1" data-lang="java" tabindex="0"><code>import java.util.Scanner;
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print(&quot;Enter number of matrices: &quot;);
+        int n = sc.nextInt();
+
+        int[] p = new int[n + 1];
+
+        System.out.println(&quot;Enter &quot; + (n + 1) + &quot; dimensions:&quot;);
+
+        for (int i = 0; i &lt;= n; i++) {
+            p[i] = sc.nextInt();
+        }
+
+        long[][] dp = new long[n + 1][n + 1];
+
+        for (int i = 1; i &lt;= n; i++) {
+            dp[i][i] = 0;
+        }
+
+        for (int len = 2; len &lt;= n; len++) {
+
+            for (int i = 1; i &lt;= n - len + 1; i++) {
+
+                int j = i + len - 1;
+                dp[i][j] = Long.MAX_VALUE;
+
+                for (int k = i; k &lt; j; k++) {
+
+                    long cost = dp[i][k]
+                              + dp[k + 1][j]
+                              + (long)p[i - 1] * p[k] * p[j];
+
+                    dp[i][j] = Math.min(dp[i][j], cost);
+                }
+            }
+        }
+
+        System.out.println(&quot;Minimum multiplication cost = &quot;
+                           + dp[1][n]);
+
+        sc.close();
+    }
+}</code></pre>
+<pre data-code="daa1" data-lang="py" tabindex="0" hidden><code>def matrix_chain(p):
+
+    n = len(p) - 1
+
+    dp = [[0] * (n + 1) for _ in range(n + 1)]
+
+    for length in range(2, n + 1):
+
+        for i in range(1, n - length + 2):
+
+            j = i + length - 1
+
+            dp[i][j] = float(&#x27;inf&#x27;)
+
+            for k in range(i, j):
+
+                cost = (
+                    dp[i][k]
+                    + dp[k + 1][j]
+                    + p[i - 1] * p[k] * p[j]
+                )
+
+                dp[i][j] = min(dp[i][j], cost)
+
+    return dp[1][n]
+
+
+n = int(input(&quot;Enter number of matrices: &quot;))
+
+p = list(map(int, input(&quot;Enter dimensions: &quot;).split()))
+
+print(&quot;Minimum multiplication cost =&quot;, matrix_chain(p))</code></pre>
+</div>
+</section>
+<section class="q" id="daa2">
+<div class="head"><h2>Floyd–Warshall Algorithm (All-Pairs Shortest Path)</h2></div>
+<div class="bar">
+<div class="seg" role="group" aria-label="Choose language for Floyd–Warshall Algorithm (All-Pairs Shortest Path)">
+<button type="button" class="lang on" data-group="daa2" data-lang="java" aria-pressed="true">Java</button>
+<button type="button" class="lang" data-group="daa2" data-lang="py" aria-pressed="false">Python</button>
+</div>
+<button class="btn toggle" type="button" aria-expanded="false" aria-controls="daa2-panel">Open code</button>
+<button class="btn copy" type="button" data-group="daa2">Copy Java code</button>
+</div>
+<div class="panel" id="daa2-panel" hidden>
+<pre data-code="daa2" data-lang="java" tabindex="0"><code>import java.util.Scanner;
+
+public class Main {
+
+    static final int INF = 99999;
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print(&quot;Enter number of vertices: &quot;);
+        int V = sc.nextInt();
+
+        int[][] dist = new int[V][V];
+
+        System.out.println(&quot;Enter adjacency matrix:&quot;);
+
+        for (int i = 0; i &lt; V; i++) {
+            for (int j = 0; j &lt; V; j++) {
+                dist[i][j] = sc.nextInt();
+            }
+        }
+
+        for (int k = 0; k &lt; V; k++) {
+
+            for (int i = 0; i &lt; V; i++) {
+
+                for (int j = 0; j &lt; V; j++) {
+
+                    if (dist[i][k] != INF &amp;&amp;
+                        dist[k][j] != INF) {
+
+                        int newDist =
+                            dist[i][k] + dist[k][j];
+
+                        if (newDist &lt; dist[i][j]) {
+                            dist[i][j] = newDist;
+                        }
+                    }
+                }
+            }
+        }
+
+        System.out.println(&quot;Shortest Distance Matrix:&quot;);
+
+        for (int i = 0; i &lt; V; i++) {
+
+            for (int j = 0; j &lt; V; j++) {
+
+                if (dist[i][j] == INF)
+                    System.out.print(&quot;INF &quot;);
+                else
+                    System.out.print(dist[i][j] + &quot; &quot;);
+            }
+
+            System.out.println();
+        }
+
+        boolean negativeCycle = false;
+
+        for (int i = 0; i &lt; V; i++) {
+            if (dist[i][i] &lt; 0) {
+                negativeCycle = true;
+                break;
+            }
+        }
+
+        if (negativeCycle)
+            System.out.println(&quot;Negative cycle detected!&quot;);
+        else
+            System.out.println(&quot;No negative cycle detected.&quot;);
+
+        sc.close();
+    }
+}</code></pre>
+<pre data-code="daa2" data-lang="py" tabindex="0" hidden><code>INF = 99999
+
+V = int(input(&quot;Enter number of vertices: &quot;))
+
+dist = []
+
+print(&quot;Enter adjacency matrix:&quot;)
+
+for i in range(V):
+    row = list(map(int, input().split()))
+    dist.append(row)
+
+for k in range(V):
+
+    for i in range(V):
+
+        for j in range(V):
+
+            if dist[i][k] != INF and dist[k][j] != INF:
+
+                newDist = dist[i][k] + dist[k][j]
+
+                if newDist &lt; dist[i][j]:
+                    dist[i][j] = newDist
+
+print(&quot;Shortest Distance Matrix:&quot;)
+
+for row in dist:
+    print(*[&quot;INF&quot; if x == INF else x for x in row])
+
+if any(dist[i][i] &lt; 0 for i in range(V)):
+    print(&quot;Negative cycle detected!&quot;)
+else:
+    print(&quot;No negative cycle detected.&quot;)</code></pre>
+</div>
+</section>
+<section class="q" id="daa3">
+<div class="head"><h2>Travelling Salesman Problem (Dynamic Programming)</h2></div>
+<div class="bar">
+<div class="seg" role="group" aria-label="Choose language for Travelling Salesman Problem (Dynamic Programming)">
+<button type="button" class="lang on" data-group="daa3" data-lang="java" aria-pressed="true">Java</button>
+<button type="button" class="lang" data-group="daa3" data-lang="py" aria-pressed="false">Python</button>
+</div>
+<button class="btn toggle" type="button" aria-expanded="false" aria-controls="daa3-panel">Open code</button>
+<button class="btn copy" type="button" data-group="daa3">Copy Java code</button>
+</div>
+<div class="panel" id="daa3-panel" hidden>
+<pre data-code="daa3" data-lang="java" tabindex="0"><code>import java.util.Scanner;
+import java.util.Arrays;
+
+public class Main {
+
+    static final int INF = 99999;
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print(&quot;Enter number of cities: &quot;);
+        int n = sc.nextInt();
+
+        if (n &lt; 1 || n &gt; 15) {
+            System.out.println(&quot;Invalid number of cities.&quot;);
+            return;
+        }
+
+        int[][] cost = new int[n][n];
+
+        System.out.println(&quot;Enter cost matrix:&quot;);
+
+        for (int i = 0; i &lt; n; i++) {
+            for (int j = 0; j &lt; n; j++) {
+                cost[i][j] = sc.nextInt();
+            }
+        }
+
+        int totalMasks = 1 &lt;&lt; n;
+
+        long[][] dp = new long[totalMasks][n];
+
+        for (long[] row : dp) {
+            Arrays.fill(row, Long.MAX_VALUE / 4);
+        }
+
+        dp[1][0] = 0;
+
+        for (int mask = 0; mask &lt; totalMasks; mask++) {
+
+            if ((mask &amp; 1) == 0)
+                continue;
+
+            for (int j = 0; j &lt; n; j++) {
+
+                if ((mask &amp; (1 &lt;&lt; j)) == 0)
+                    continue;
+
+                if (dp[mask][j] == Long.MAX_VALUE / 4)
+                    continue;
+
+                for (int next = 0; next &lt; n; next++) {
+
+                    if ((mask &amp; (1 &lt;&lt; next)) != 0)
+                        continue;
+
+                    if (cost[j][next] == INF)
+                        continue;
+
+                    int newMask = mask | (1 &lt;&lt; next);
+
+                    long newCost =
+                        dp[mask][j] + cost[j][next];
+
+                    dp[newMask][next] =
+                        Math.min(dp[newMask][next], newCost);
+                }
+            }
+        }
+
+        int allVisited = totalMasks - 1;
+
+        long answer = Long.MAX_VALUE / 4;
+
+        if (n == 1) {
+            answer = 0;
+        } else {
+
+            for (int last = 1; last &lt; n; last++) {
+
+                if (dp[allVisited][last] == Long.MAX_VALUE / 4)
+                    continue;
+
+                if (cost[last][0] == INF)
+                    continue;
+
+                long tour =
+                    dp[allVisited][last] + cost[last][0];
+
+                answer = Math.min(answer, tour);
+            }
+        }
+
+        if (answer == Long.MAX_VALUE / 4)
+            System.out.println(&quot;No complete tour exists.&quot;);
+        else
+            System.out.println(&quot;Minimum tour cost = &quot; + answer);
+
+        sc.close();
+    }
+}</code></pre>
+<pre data-code="daa3" data-lang="py" tabindex="0" hidden><code>INF = 99999
+
+n = int(input(&quot;Enter number of cities: &quot;))
+
+cost = []
+
+print(&quot;Enter cost matrix:&quot;)
+
+for i in range(n):
+    row = list(map(int, input().split()))
+    cost.append(row)
+
+totalMasks = 1 &lt;&lt; n
+
+dp = [[float(&#x27;inf&#x27;)] * n for _ in range(totalMasks)]
+
+# Starting from city 0
+dp[1][0] = 0
+
+for mask in range(totalMasks):
+
+    if not (mask &amp; 1):
+        continue
+
+    for j in range(n):
+
+        if not (mask &amp; (1 &lt;&lt; j)):
+            continue
+
+        if dp[mask][j] == float(&#x27;inf&#x27;):
+            continue
+
+        for nextCity in range(n):
+
+            if mask &amp; (1 &lt;&lt; nextCity):
+                continue
+
+            if cost[j][nextCity] == INF:
+                continue
+
+            newMask = mask | (1 &lt;&lt; nextCity)
+
+            newCost = dp[mask][j] + cost[j][nextCity]
+
+            dp[newMask][nextCity] = min(
+                dp[newMask][nextCity],
+                newCost
+            )
+
+allVisited = totalMasks - 1
+
+if n == 1:
+    answer = 0
+else:
+    answer = min(
+        (
+            dp[allVisited][last] + cost[last][0]
+            for last in range(1, n)
+            if dp[allVisited][last] != float(&#x27;inf&#x27;)
+            and cost[last][0] != INF
+        ),
+        default=float(&#x27;inf&#x27;)
+    )
+
+if answer == float(&#x27;inf&#x27;):
+    print(&quot;No complete tour exists.&quot;)
+else:
+    print(&quot;Minimum tour cost =&quot;, answer)</code></pre>
+</div>
+</section>
+</div>
+
+</main>
+<script>
+(function () {
+  var views = { home: 'view-home', ai: 'view-ai', daa: 'view-daa' };
+  var titles = { home: 'Lab Programs', ai: 'AI Lab Programs', daa: 'DAA Lab Programs' };
+  function route() {
+    var h = (location.hash || '#home').slice(1);
+    if (!views[h]) h = 'home';
+    Object.keys(views).forEach(function (k) {
+      document.getElementById(views[k]).hidden = (k !== h);
+    });
+    document.title = titles[h];
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+  route();
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy') ? resolve() : reject(); } catch (err) { reject(err); }
+      document.body.removeChild(ta);
+    });
+  }
+
+  function names(group) {
+    var lang = document.querySelector('.lang.on[data-group="' + group + '"]');
+    if (!lang) return null;
+    return lang.dataset.lang === 'java' ? 'Java' : 'Python';
+  }
+  function currentPre(group) {
+    var pres = document.querySelectorAll('pre[data-code="' + group + '"]');
+    for (var i = 0; i < pres.length; i++) if (!pres[i].hidden) return pres[i];
+    return pres[0];
+  }
+  function copyLabel(group) {
+    var n = names(group);
+    return n ? 'Copy ' + n + ' code' : 'Copy code';
+  }
+
+  document.querySelectorAll('.toggle').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var panel = document.getElementById(btn.getAttribute('aria-controls'));
+      var open = panel.hidden;
+      panel.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? 'Hide code' : 'Open code';
+    });
+  });
+
+  document.querySelectorAll('.lang').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var g = btn.dataset.group;
+      document.querySelectorAll('.lang[data-group="' + g + '"]').forEach(function (b) {
+        var on = (b === btn);
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+      document.querySelectorAll('pre[data-code="' + g + '"]').forEach(function (p) {
+        p.hidden = (p.dataset.lang !== btn.dataset.lang);
+      });
+      var cp = document.querySelector('.copy[data-group="' + g + '"]');
+      cp.textContent = copyLabel(g);
+      cp.classList.remove('done');
+    });
+  });
+
+  document.querySelectorAll('.copy').forEach(function (btn) {
+    var timer;
+    btn.addEventListener('click', function () {
+      var g = btn.dataset.group;
+      var text = currentPre(g).textContent;
+      var n = names(g);
+      copyText(text).then(function () {
+        btn.textContent = n ? 'Copied ' + n + ' code' : 'Copied';
+        btn.classList.add('done');
+      }, function () {
+        btn.textContent = 'Copy failed. Open the code and select it.';
+      });
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        btn.textContent = copyLabel(g);
+        btn.classList.remove('done');
+      }, 2000);
+    });
+  });
+})();
+</script>
+</body>
+</html>
